@@ -10,7 +10,14 @@
  * whose data they can actually load and save.
  */
 
-export type AreaKey = 'orders' | 'stores' | 'catalog' | 'content' | 'settings' | 'users';
+export type AreaKey =
+  | 'orders'
+  | 'stores'
+  | 'catalog'
+  | 'content'
+  | 'newsletter'
+  | 'settings'
+  | 'users';
 
 export type Area = {
   key: AreaKey;
@@ -64,6 +71,14 @@ export const AREAS: Area[] = [
     description: 'Site settings, payments, the menus and the redirects. Sensitive.',
     resources: ['settings', 'nav', 'redirects', 'notFound'],
     paths: ['/admin/settings', '/admin/navigation', '/admin/redirects', '/admin/not-found'],
+  },
+  {
+    key: 'newsletter',
+    label: 'Newsletter',
+    description:
+      'The mailing list and the campaigns sent to it. Sensitive: this writes to customers.',
+    resources: ['subscribers', 'campaigns'],
+    paths: ['/admin/newsletter', '/admin/subscribers'],
   },
   {
     key: 'users',

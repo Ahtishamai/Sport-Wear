@@ -142,6 +142,14 @@ export async function sendMail(
      * so a file may not be on this machine at all.
      */
     attachments?: { filename: string; content: Buffer; contentType?: string }[];
+    /**
+     * Extra headers. Used by the newsletter for List-Unsubscribe, which is
+     * what puts an unsubscribe button in Gmail's own interface and what the
+     * large providers have required of bulk senders since 2024.
+     */
+    headers?: Record<string, string>;
+    /** Overrides the mailbox name on the From line, for a campaign. */
+    fromName?: string;
   },
   /** Settings typed into the admin form but not saved yet, for a test send. */
   override?: MailConfig
@@ -160,6 +168,7 @@ export async function sendMail(
       text: msg.text,
       html: msg.html,
       attachments: msg.attachments?.length ? msg.attachments : undefined,
+      headers: msg.headers && Object.keys(msg.headers).length ? msg.headers : undefined,
     });
     return { ok: true, messageId: info.messageId };
   } catch (err) {

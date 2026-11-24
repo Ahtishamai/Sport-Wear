@@ -242,6 +242,39 @@ export const TRASH: Record<string, Spec> = {
     unique: [{ field: 'handle', onClash: 'suffix' }],
   },
 
+  subscribers: {
+    model: 'subscriber',
+    kind: 'Subscriber',
+    label: (r) => String(r.email),
+    children: [
+      {
+        key: 'sends',
+        model: 'campaignSend',
+        noun: ['campaign they were sent', 'campaigns they were sent'],
+        where: (id) => ({ subscriberId: id }),
+        required: [{ fk: 'campaignId', model: 'campaign' }],
+      },
+    ],
+    // Two people cannot share an address, and renaming an email address to
+    // get around that would invent somebody. A clash is refused instead.
+    unique: [{ field: 'email', onClash: 'refuse' }],
+  },
+
+  campaigns: {
+    model: 'campaign',
+    kind: 'Campaign',
+    label: (r) => clip(r.name, 80) + ' campaign',
+    children: [
+      {
+        key: 'sends',
+        model: 'campaignSend',
+        noun: ['person it went to', 'people it went to'],
+        where: (id) => ({ campaignId: id }),
+        required: [{ fk: 'subscriberId', model: 'subscriber' }],
+      },
+    ],
+  },
+
   packages: {
     model: 'teamPackage',
     kind: 'Team package',

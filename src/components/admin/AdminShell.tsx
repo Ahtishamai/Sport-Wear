@@ -47,6 +47,13 @@ const NAV: {
     ],
   },
   {
+    group: 'Newsletter',
+    items: [
+      { label: 'Campaigns', href: '/admin/newsletter', icon: 'mail', area: 'newsletter' },
+      { label: 'Mailing list', href: '/admin/subscribers', icon: 'users', area: 'newsletter' },
+    ],
+  },
+  {
     group: 'Content',
     items: [
       { label: 'Pages', href: '/admin/pages', icon: 'chat', area: 'content' },

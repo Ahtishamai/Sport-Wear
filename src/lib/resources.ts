@@ -356,6 +356,25 @@ export const RESOURCES: Record<string, ResourceConfig> = {
     searchFields: ['reference', 'invoiceNumber', 'customerName', 'email'],
   },
 
+  subscribers: {
+    model: 'subscriber',
+    // Status is the only thing worth changing by hand: taking somebody off
+    // the list, or putting them back when they have asked to be.
+    fields: ['status', 'name'],
+    defaultOrder: { createdAt: 'desc' },
+    revalidate: () => [],
+    searchFields: ['email', 'name'],
+  },
+
+  campaigns: {
+    model: 'campaign',
+    fields: ['name', 'subject', 'preheader', 'status', 'scheduledAt', 'fromName', 'fromEmail', 'replyTo', 'blocks', 'html', 'audience'],
+    jsons: ['blocks', 'audience'],
+    defaultOrder: { createdAt: 'desc' },
+    revalidate: () => [],
+    searchFields: ['name', 'subject'],
+  },
+
   users: {
     model: 'user',
     fields: ['email', 'name', 'role', 'permissions'],
