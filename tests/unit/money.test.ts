@@ -17,6 +17,7 @@ import {
   tierLabel,
   tierPrice,
   tierSavings,
+  type VolumeTier,
   unitPriceFor,
 } from '@/lib/utils';
 
@@ -205,5 +206,54 @@ describe('the clock a team store closes on', () => {
     expect(storeTimeToDate('')).toBeNull();
     expect(dateToStoreInput(null)).toBe('');
     expect(formatStoreDeadline('nonsense')).toBe('');
+  });
+});
+
+describe('the pinstripe ladder, at the quantity that decides the price', () => {
+  // The prices as the four pinstripe uniforms carry them. A boundary that is
+  // one out here is a customer charged the wrong amount, so each edge is
+  // named rather than sampled.
+  const PINSTRIPE: VolumeTier[] = [
+    { label: '', minQty: 1, maxQty: 1, price: 50, discount: 0, savingsLabel: '' },
+    { label: '', minQty: 2, maxQty: 2, price: 40, discount: 0, savingsLabel: '' },
+    { label: '', minQty: 3, maxQty: 4, price: 35, discount: 0, savingsLabel: '' },
+    { label: '', minQty: 5, maxQty: 5, price: 30, discount: 0, savingsLabel: '' },
+    { label: '', minQty: 6, maxQty: 10, price: 28, discount: 0, savingsLabel: '' },
+    { label: '', minQty: 11, maxQty: 20, price: 25, discount: 0, savingsLabel: '' },
+    { label: '', minQty: 21, maxQty: null, price: 22, discount: 0, savingsLabel: '' },
+  ];
+  const at = (units: number) => unitPriceFor(50, PINSTRIPE, units);
+
+  it('charges the single price for one', () => {
+    expect(at(1)).toBe(50);
+  });
+
+  it('holds each band from its first unit to its last', () => {
+    expect(at(2)).toBe(40);
+    expect(at(3)).toBe(35);
+    expect(at(4)).toBe(35);
+    expect(at(5)).toBe(30);
+  });
+
+  it('steps down on the exact unit the band starts', () => {
+    expect(at(5)).toBe(30);
+    expect(at(6)).toBe(28);
+    expect(at(10)).toBe(28);
+    expect(at(11)).toBe(25);
+    expect(at(20)).toBe(25);
+    expect(at(21)).toBe(22);
+  });
+
+  it('keeps the last price however many are ordered', () => {
+    expect(at(22)).toBe(22);
+    expect(at(500)).toBe(22);
+  });
+
+  it('never charges more than the single price', () => {
+    for (let n = 1; n <= 60; n++) expect(at(n)).toBeLessThanOrEqual(50);
+  });
+
+  it('never charges more for more', () => {
+    for (let n = 2; n <= 60; n++) expect(at(n)).toBeLessThanOrEqual(at(n - 1));
   });
 });
