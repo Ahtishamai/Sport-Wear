@@ -439,11 +439,11 @@ model TeamStore {
 }
 
 model StoreCategory {
-  id       String        @id @default(cuid())
+  id       String    @id @default(cuid())
   storeId  String
-  store    TeamStore     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store    TeamStore @relation(fields: [storeId], references: [id], onDelete: Cascade)
   name     String
-  position Int           @default(0)
+  position Int       @default(0)
 
   items TeamStoreItem[]
 
@@ -456,24 +456,24 @@ model StoreCategory {
 }
 
 model TeamStoreItem {
-  id          String        @id @default(cuid())
+  id          String         @id @default(cuid())
   storeId     String
-  store       TeamStore     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store       TeamStore      @relation(fields: [storeId], references: [id], onDelete: Cascade)
   categoryId  String?
   categoryRef StoreCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   name        String
-  category    String        @default("Apparel")
-  description String?       @db.Text
-  price       Decimal       @db.Decimal(10, 2)
+  category    String         @default("Apparel")
+  description String?        @db.Text
+  price       Decimal        @db.Decimal(10, 2)
   images      Json?
   sizes       Json?
   options     Json?
-  allowName   Boolean       @default(true)
-  namePrice   Decimal       @default(0) @db.Decimal(10, 2)
-  allowNumber Boolean       @default(true)
-  numberPrice Decimal       @default(0) @db.Decimal(10, 2)
-  position    Int           @default(0)
-  status      PublishStatus @default(PUBLISHED)
+  allowName   Boolean        @default(true)
+  namePrice   Decimal        @default(0) @db.Decimal(10, 2)
+  allowNumber Boolean        @default(true)
+  numberPrice Decimal        @default(0) @db.Decimal(10, 2)
+  position    Int            @default(0)
+  status      PublishStatus  @default(PUBLISHED)
 
   orderItems StoreOrderItem[]
 
@@ -494,25 +494,25 @@ enum StoreOrderStatus {
 }
 
 model StoreOrder {
-  id           String           @id @default(cuid())
-  reference    String           @unique
-  storeId      String
-  store        TeamStore        @relation(fields: [storeId], references: [id])
-  customerName String
-  email        String
-  phone        String?
-  shipTo       Json?
+  id            String           @id @default(cuid())
+  reference     String           @unique
+  storeId       String
+  store         TeamStore        @relation(fields: [storeId], references: [id])
+  customerName  String
+  email         String
+  phone         String?
+  shipTo        Json?
   /// Given by the shopper at checkout when they are paying against an invoice.
-  invoiceNumber String?         @db.VarChar(64)
-  notes        String?          @db.Text
-  subtotal     Decimal          @db.Decimal(10, 2)
-  shipping     Decimal          @default(0) @db.Decimal(10, 2)
-  total        Decimal          @db.Decimal(10, 2)
-  currency     String           @default("USD") @db.VarChar(8)
-  status       StoreOrderStatus @default(PENDING)
+  invoiceNumber String?          @db.VarChar(64)
+  notes         String?          @db.Text
+  subtotal      Decimal          @db.Decimal(10, 2)
+  shipping      Decimal          @default(0) @db.Decimal(10, 2)
+  total         Decimal          @db.Decimal(10, 2)
+  currency      String           @default("USD") @db.VarChar(8)
+  status        StoreOrderStatus @default(PENDING)
 
-  paypalOrderId   String? @unique @db.VarChar(64)
-  paypalCaptureId String? @db.VarChar(64)
+  paypalOrderId   String?   @unique @db.VarChar(64)
+  paypalCaptureId String?   @db.VarChar(64)
   paidAt          DateTime?
 
   items StoreOrderItem[]
@@ -574,7 +574,7 @@ model Discount {
   /// A percentage when kind is PERCENT, otherwise an amount off in dollars.
   value Decimal      @db.Decimal(10, 2)
 
-  scope DiscountScope @default(ALL)
+  scope   DiscountScope @default(ALL)
   /// The collection or product handles it is limited to, when the scope is
   /// not ALL. Handles rather than ids so the admin field can be typed and
   /// read by a person, and a list rather than join rows so a handle that no
@@ -619,8 +619,8 @@ model DiscountUse {
 }
 
 model ShopOrder {
-  id        String    @id @default(cuid())
-  reference String    @unique @db.VarChar(32)
+  id           String           @id @default(cuid())
+  reference    String           @unique @db.VarChar(32)
   /// The account it was placed from, when it was placed from one. An order
   /// made as a guest has none, and is matched to an account by email instead
   /// — but only once that account has proved the address.
@@ -701,7 +701,7 @@ model InvoicePayment {
   /// paid invoice can be packed from the same fields as anything else. Kept
   /// optional: an invoice is often settled by somebody whose address is
   /// already on the original order.
-  shipTo        Json?
+  shipTo Json?
 
   amount   Decimal          @db.Decimal(10, 2)
   currency String           @default("USD") @db.VarChar(8)
@@ -760,10 +760,10 @@ enum RedirectKind {
 /// count kept would be a number that quietly lies. What is actually
 /// happening is in the dead-ends report.
 model Redirect {
-  id String @id @default(cuid())
+  id     String       @id @default(cuid())
   /// The old address, in the form it is matched in: lower case, no query, no
   /// trailing slash. A trailing "/*" matches everything below it.
-  from String @unique @db.VarChar(512)
+  from   String       @unique @db.VarChar(512)
   /// Where to send it. A path on this site, or a full https address. A
   /// trailing "/*" carries the rest of the old address across.
   to     String       @db.VarChar(512)
@@ -894,4 +894,156 @@ model CustomerToken {
 
   @@index([customerId, kind])
   @@map("customer_tokens")
+}
+
+// ------------------------------------------------------------- newsletter
+
+enum SubscriberStatus {
+  SUBSCRIBED
+  UNSUBSCRIBED
+  BOUNCED
+  COMPLAINED
+}
+
+/// Somebody the shop may write to, and the reason it may.
+///
+/// Built from the people who have already dealt with the shop — a quote, a
+/// message, an order — because that existing relationship is what makes a
+/// marketing email lawful in the first place. Where each one came from and
+/// when is kept, so if anybody ever asks why they were written to there is
+/// an answer better than "they were in the database".
+model Subscriber {
+  id     String           @id @default(cuid())
+  email  String           @unique @db.VarChar(190)
+  name   String           @default("") @db.VarChar(120)
+  status SubscriberStatus @default(SUBSCRIBED)
+
+  /// quote, contact, order, payment, manual — where the address came from.
+  source String    @db.VarChar(24)
+  /// Why writing to them is allowed, in words, for whoever has to answer that.
+  basis  String    @default("Existing customer relationship") @db.VarChar(120)
+  /// When they first dealt with the shop, which is when the relationship began.
+  since  DateTime?
+
+  /// Their own unguessable address for unsubscribing. One per person, not per
+  /// campaign, so an old email still works after they have had ten more.
+  token String @unique @db.VarChar(48)
+
+  unsubscribedAt DateTime?
+  bounces        Int       @default(0)
+  lastSentAt     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sends CampaignSend[]
+
+  @@index([status])
+  @@index([source])
+  @@map("subscribers")
+}
+
+/// An address that must never be written to again, whatever else happens.
+///
+/// Separate from the subscriber list on purpose: somebody who unsubscribes
+/// and is later re-imported from an order must stay unsubscribed, and that
+/// only holds if the refusal outlives the row it came from.
+model Suppression {
+  email  String   @id @db.VarChar(190)
+  reason String   @db.VarChar(24)
+  note   String?  @db.VarChar(255)
+  at     DateTime @default(now())
+
+  @@map("suppressions")
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  SENDING
+  SENT
+  PAUSED
+  FAILED
+}
+
+model Campaign {
+  id        String @id @default(cuid())
+  /// What the shop calls it. Never shown to anybody receiving it.
+  name      String @db.VarChar(160)
+  subject   String @default("") @db.VarChar(200)
+  /// The line a mail client shows after the subject.
+  preheader String @default("") @db.VarChar(200)
+
+  /// The editor's content, and the HTML it last rendered to. The HTML is
+  /// frozen when sending starts, so editing a campaign afterwards can never
+  /// change what somebody has already been sent.
+  blocks Json?
+  html   String? @db.LongText
+
+  status      CampaignStatus @default(DRAFT)
+  scheduledAt DateTime?
+  startedAt   DateTime?
+  finishedAt  DateTime?
+
+  fromName  String @default("") @db.VarChar(120)
+  fromEmail String @default("") @db.VarChar(160)
+  replyTo   String @default("") @db.VarChar(160)
+
+  /// Which subscribers it goes to: sources to include, and nothing else.
+  audience Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sends CampaignSend[]
+
+  @@index([status, scheduledAt])
+  @@map("campaigns")
+}
+
+enum SendStatus {
+  QUEUED
+  SENT
+  FAILED
+  BOUNCED
+  SKIPPED
+}
+
+/// One campaign, one person: queued before anything is sent, so a send that
+/// stops halfway can be picked up again without writing to anybody twice.
+model CampaignSend {
+  id           String @id @default(cuid())
+  campaignId   String
+  subscriberId String
+  email        String @db.VarChar(190)
+
+  status SendStatus @default(QUEUED)
+  error  String?    @db.VarChar(255)
+
+  sentAt    DateTime?
+  openedAt  DateTime?
+  opens     Int       @default(0)
+  clickedAt DateTime?
+  clicks    Int       @default(0)
+
+  /// Identifies this one send in an opened image or a followed link.
+  token String @unique @db.VarChar(48)
+
+  campaign   Campaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  subscriber Subscriber @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, subscriberId])
+  @@index([campaignId, status])
+  @@map("campaign_sends")
+}
+
+/// Which link was followed, so a campaign can say what people cared about.
+model CampaignClick {
+  id     String   @id @default(cuid())
+  sendId String   @db.VarChar(191)
+  url    String   @db.VarChar(512)
+  at     DateTime @default(now())
+
+  @@index([sendId])
+  @@map("campaign_clicks")
 }
