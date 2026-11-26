@@ -25,6 +25,35 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/+$/,
  */
 export const siteBase = (): string => SITE_URL || 'http://localhost:3000';
 
+/** What a collection's SEO setting may be. */
+export type SeoIndex = 'auto' | 'index' | 'noindex';
+
+/**
+ * Whether a shelf should be listed by a search engine.
+ *
+ * "auto" keeps the rule the site has always followed: a shelf with nothing
+ * on it asks not to be listed, because an empty page is a thin page and a
+ * visitor who lands on one sees nothing for sale. It reads the live count
+ * rather than a flag somebody has to remember to turn off, so a shelf
+ * indexes itself again the moment a product is filed there.
+ *
+ * The other two settings are for where that rule is wrong: a shelf kept out
+ * of search deliberately, or an empty one about to be filled that should
+ * keep the place it has already earned.
+ *
+ * Links are followed either way. Refusing to be listed is not a reason to
+ * strand the products underneath.
+ */
+export function collectionRobots(
+  setting: string | null | undefined,
+  stocked: number
+): { index: boolean; follow: boolean } {
+  const choice = String(setting ?? 'auto').trim().toLowerCase();
+  if (choice === 'noindex') return { index: false, follow: true };
+  if (choice === 'index') return { index: true, follow: true };
+  return { index: stocked > 0, follow: true };
+}
+
 /**
  * A page title that reads well in a result: the page's own words, with the
  * site name after them, but only while the whole thing stays short enough to

@@ -36,6 +36,7 @@ export type EditableCollection = {
   parentId: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
+  seoIndex?: string | null;
   blocks: unknown;
   /** When this row was last written, to save against the right version. */
   updatedAt?: string;
@@ -87,6 +88,7 @@ export function CollectionEditor({
     showInNav: collection.showInNav ?? true,
     seoTitle: collection.seoTitle ?? '',
     seoDescription: collection.seoDescription ?? '',
+    seoIndex: collection.seoIndex ?? 'auto',
   }));
 
   const [blocks, setBlocks] = useState<Block[]>(
@@ -361,6 +363,26 @@ export function CollectionEditor({
 
           <Card title="Search engine listing">
             <div className="grid gap-4">
+              <div>
+                <span className="field-label">Show this page in search results</span>
+                <Select
+                  value={f.seoIndex || 'auto'}
+                  onChange={(e) => set('seoIndex', e.target.value)}
+                >
+                  <option value="auto">
+                    Automatic — list it once it has products
+                  </option>
+                  <option value="index">Always list it, even while it is empty</option>
+                  <option value="noindex">Never list it</option>
+                </Select>
+                <p className="mt-1.5 text-[12px] text-[#6B6D74]">
+                  Automatic is right almost always: an empty shelf stays out of
+                  search, because a visitor who lands on one sees nothing for
+                  sale, and it goes back in by itself the moment a product is
+                  filed here. Links are followed whichever you pick, so the
+                  products underneath are never cut off.
+                </p>
+              </div>
               <div>
                 <span className="field-label">SEO title</span>
                 <Input

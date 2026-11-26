@@ -7,7 +7,17 @@ export const dynamic = 'force-dynamic';
 export default async function CollectionsIndex() {
   const collections = await prisma.collection.findMany({
     orderBy: { position: 'asc' },
-    include: {
+    // Named rather than "everything", so a column added to the table later
+    // cannot take this list down before somebody has run the migration.
+    select: {
+      id: true,
+      handle: true,
+      title: true,
+      status: true,
+      position: true,
+      showInNav: true,
+      subtitle: true,
+      thumbUrl: true,
       _count: { select: { products: true } },
       parentLinks: { orderBy: { position: 'asc' }, select: { parentId: true } },
     },

@@ -97,6 +97,16 @@ model Collection {
   seoTitle       String?
   seoDescription String? @db.Text
 
+  /// Whether search engines may list this shelf.
+  ///
+  /// "auto" is the rule the site has always followed on its own: a shelf
+  /// with nothing on it asks not to be listed, because an empty page is a
+  /// thin page and a visitor who lands on one sees nothing for sale. The
+  /// other two overrule that in either direction, for the cases the rule
+  /// gets wrong — a shelf kept out of search on purpose, or an empty one
+  /// about to be filled that should keep the place it has earned.
+  seoIndex String @default("auto") @db.VarChar(12)
+
   // Optional page-builder blocks appended under the product grid
   blocks Json?
 

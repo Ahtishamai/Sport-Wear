@@ -91,7 +91,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       'parentId',
       'bodyCopy',
       'seoTitle',
-      'seoDescription',
+      'seoDescription', 'seoIndex',
       'blocks',
     ],
     slugField: 'handle',

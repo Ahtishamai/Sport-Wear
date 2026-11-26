@@ -1,8 +1,8 @@
 -- Newsletter and email campaigns.
 --
 -- Run this once, in phpMyAdmin or any MySQL client. It creates five new
--- tables and adds one column to invoice_payments. It alters no existing
--- table otherwise and deletes nothing, so there is nothing to undo.
+-- tables and adds one column each to invoice_payments and collections. It
+-- changes nothing else and deletes nothing, so there is nothing to undo.
 --
 -- Deliberately not `prisma db push`: the schema has unrelated drift in it
 -- (three tables whose updatedAt defaults differ from the model) and a push
@@ -12,6 +12,12 @@
 
 -- AlterTable
 ALTER TABLE `invoice_payments` ADD COLUMN `shipTo` JSON NULL;
+
+-- AlterTable
+-- Whether a collection may be listed in search results. "auto" is what the
+-- site did before this column existed, so every shelf keeps behaving exactly
+-- as it does today until somebody changes one.
+ALTER TABLE `collections` ADD COLUMN `seoIndex` VARCHAR(12) NOT NULL DEFAULT 'auto';
 
 -- CreateTable
 CREATE TABLE `subscribers` (

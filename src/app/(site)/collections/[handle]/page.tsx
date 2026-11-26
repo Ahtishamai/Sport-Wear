@@ -9,7 +9,13 @@ import { CatalogView, type CatalogSearchParams } from '@/components/site/Catalog
 import { BlockRenderer } from '@/components/blocks/Renderer';
 import { PageHeaderBlock } from '@/components/blocks/sections';
 import { JsonLd } from '@/components/site/JsonLd';
-import { SITE_URL, breadcrumbLd, pageDescription, pageTitle } from '@/lib/seo';
+import {
+  SITE_URL,
+  breadcrumbLd,
+  collectionRobots,
+  pageDescription,
+  pageTitle,
+} from '@/lib/seo';
 import { freshnessMeta } from '@/lib/schema';
 import { getSettings } from '@/lib/settings';
 
@@ -88,21 +94,19 @@ export async function generateMetadata({
       images: banner ? [banner] : undefined,
     },
     /*
-     * A shelf with nothing on it is asked not to be indexed.
+     * Whether this shelf asks to be listed.
      *
-     * Three collections are set up ahead of the products that will fill them.
-     * Indexed empty, they are the thin page a search engine counts against
-     * the whole site — and a visitor who lands on one sees nothing for sale.
-     * Links are still followed, and the moment a product is filed here the
-     * page indexes itself again, because this is read from the live count
-     * rather than a flag somebody has to remember to turn off.
+     * A draft is only ever seen by staff, and says so. Otherwise the shelf's
+     * own setting decides: left on "auto" it reads the live count, so a
+     * shelf with nothing on it stays out of search — an empty page is a thin
+     * page and a visitor who lands on one sees nothing for sale — and
+     * indexes itself again the moment a product is filed there, with nobody
+     * having to remember a flag. "Always" and "never", set on the
+     * collection's own screen, overrule that in either direction.
      */
-    // A draft is only ever seen by staff, but says so anyway.
     robots: draft
       ? { index: false, follow: false }
-      : knownEmpty
-        ? { index: false, follow: true }
-        : undefined,
+      : collectionRobots(c.seoIndex, knownEmpty ? 0 : 1),
     // The same two dates the page's structured data and the sitemap give.
     other: freshnessMeta(c),
   };

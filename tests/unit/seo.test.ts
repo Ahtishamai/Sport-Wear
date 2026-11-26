@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   breadcrumbLd,
+  collectionRobots,
   echoesTitle,
   pageDescription,
   pageTitle,
@@ -224,5 +225,45 @@ describe('the site address used to build every other address', () => {
   it('builds a sitemap address with one slash in it', async () => {
     const base = await load('https://design-sportswear.com/');
     expect(`${base}/sitemap.xml`).toBe('https://design-sportswear.com/sitemap.xml');
+  });
+});
+
+describe('whether a shelf asks to be listed in search', () => {
+  it('leaves an empty one out, and lists a stocked one', () => {
+    // The rule the site followed before there was a setting at all.
+    expect(collectionRobots('auto', 0)).toEqual({ index: false, follow: true });
+    expect(collectionRobots('auto', 1)).toEqual({ index: true, follow: true });
+    expect(collectionRobots('auto', 40)).toEqual({ index: true, follow: true });
+  });
+
+  it('treats no setting at all as automatic', () => {
+    expect(collectionRobots(null, 0)).toEqual({ index: false, follow: true });
+    expect(collectionRobots(undefined, 5)).toEqual({ index: true, follow: true });
+    expect(collectionRobots('', 5)).toEqual({ index: true, follow: true });
+  });
+
+  it('lists an empty shelf when told to always', () => {
+    // For one about to be filled that should keep the place it has earned.
+    expect(collectionRobots('index', 0)).toEqual({ index: true, follow: true });
+  });
+
+  it('keeps a full shelf out when told never', () => {
+    expect(collectionRobots('noindex', 100)).toEqual({ index: false, follow: true });
+  });
+
+  it('follows the links whatever it is set to', () => {
+    // Refusing to be listed is not a reason to strand the products below.
+    for (const choice of ['auto', 'index', 'noindex', 'nonsense']) {
+      for (const stocked of [0, 12]) {
+        expect(collectionRobots(choice, stocked).follow).toBe(true);
+      }
+    }
+  });
+
+  it('falls back to automatic rather than guessing at a value it does not know', () => {
+    expect(collectionRobots('NoIndex', 5)).toEqual({ index: false, follow: true });
+    expect(collectionRobots('  index  ', 0)).toEqual({ index: true, follow: true });
+    expect(collectionRobots('something-else', 0)).toEqual({ index: false, follow: true });
+    expect(collectionRobots('something-else', 9)).toEqual({ index: true, follow: true });
   });
 });

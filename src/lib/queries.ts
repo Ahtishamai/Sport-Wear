@@ -185,7 +185,15 @@ export const getCollectionCards = cache(async (limit = 12): Promise<CollectionCa
     where: PUBLISHED,
     orderBy: { position: 'asc' },
     take: limit,
-    include: { _count: { select: { products: true } } },
+    select: {
+      id: true,
+      handle: true,
+      title: true,
+      subtitle: true,
+      thumbUrl: true,
+      bannerUrl: true,
+      _count: { select: { products: true } },
+    },
   });
   return rows.map((c) => ({
     id: c.id,
@@ -298,10 +306,36 @@ export const getNavCollections = cache(async (): Promise<CollectionNode[]> => {
 });
 
 export const getCollectionByHandle = cache(async (handle: string) => {
-  const c = await prisma.collection.findUnique({ where: { handle } });
+  const c = await readCollection(handle);
   if (!c || c.status === 'ARCHIVED') return null;
   return c;
 });
+
+/**
+ * One collection, from a database that may not have `seoIndex` yet.
+ *
+ * The column arrives with scripts/sql/add-newsletter.sql, and the code can
+ * be deployed before somebody runs it. Without this, every collection page
+ * on the site would answer with an error until they did — a far worse
+ * failure than one setting being unavailable. "auto" is what the site did
+ * before the column existed, so that is what it falls back to.
+ *
+ * Exported because the admin's own editor reads a collection the same way
+ * and would break in the same place. The whole fallback can go once the
+ * column is in place everywhere.
+ */
+export async function readCollection(handle: string) {
+  try {
+    return await prisma.collection.findUnique({ where: { handle } });
+  } catch (err) {
+    if ((err as { code?: string })?.code !== 'P2022') throw err;
+    const rows = await prisma.$queryRaw<Record<string, unknown>[]>`
+      SELECT * FROM collections WHERE handle = ${handle} LIMIT 1
+    `;
+    const row = rows[0];
+    return row ? ({ ...row, seoIndex: 'auto' } as never) : null;
+  }
+}
 
 /** Sidebar facets: every published collection plus its live product count. */
 export const getCatalogFacets = cache(async () => {

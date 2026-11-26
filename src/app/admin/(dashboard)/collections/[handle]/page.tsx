@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { readCollection } from '@/lib/queries';
 import { prisma, plain } from '@/lib/db';
 import { CollectionEditor, type EditableCollection } from '@/components/admin/CollectionEditor';
 import { loadProductOptions } from '@/lib/admin-data';
@@ -13,7 +14,7 @@ export default async function EditCollection({
   const { handle } = await params;
 
   const [collection, products] = await Promise.all([
-    prisma.collection.findUnique({ where: { handle } }),
+    readCollection(handle),
     loadProductOptions(),
   ]);
 
