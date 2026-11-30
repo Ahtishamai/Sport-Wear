@@ -119,7 +119,13 @@ export const getProductByHandle = cache(async (handle: string) => {
     where: { handle },
     include: {
       images: { orderBy: { position: 'asc' } },
-      collections: { include: { collection: true } },
+      // The three fields the product actually uses, not the whole row. An
+      // `include` asks for every column, so a column added to collections
+      // takes every product page down until the migration catches up — which
+      // is exactly what happened when seoIndex was added.
+      collections: {
+        select: { collection: { select: { handle: true, title: true, status: true } } },
+      },
     },
   });
   if (!p || p.status === 'ARCHIVED') return null;

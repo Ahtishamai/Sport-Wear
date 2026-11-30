@@ -34,6 +34,28 @@ export function unauthorized() {
 }
 
 export function serverError(err: unknown) {
+  /*
+   * The database is behind the code.
+   *
+   * P2021 is a table that is not there, P2022 a column. Both mean a
+   * migration has not been run yet, and both are worth saying out loud:
+   * a stack trace tells whoever opened the screen nothing, while the name
+   * of the file to run tells them everything.
+   */
+  const code = (err as { code?: string })?.code;
+  if (code === 'P2021' || code === 'P2022') {
+    const what = (err as { message?: string })?.message ?? '';
+    console.error('[db] schema is behind the code:', what.slice(0, 300));
+    return NextResponse.json(
+      {
+        error:
+          'This needs a database change that has not been run yet. Run ' +
+          'scripts/sql/add-newsletter.sql once, then reload.',
+      },
+      { status: 503, headers: { ...PRIVATE, 'Retry-After': '120' } }
+    );
+  }
+
   if (isDbCapacityError(err)) {
     console.error(
       '[db] Connection quota reached. Check `npm run db:limits`; lower connection_limit ' +
