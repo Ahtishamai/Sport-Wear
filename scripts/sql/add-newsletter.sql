@@ -9,18 +9,22 @@
 -- would quietly apply those too. This is only what is wanted.
 --
 -- Until it is run, the newsletter screens say so and refuse to send.
+--
+-- Safe to run twice. Every statement says IF NOT EXISTS, so a second run
+-- reports warnings and changes nothing — which matters when this is pasted
+-- into phpMyAdmin by hand and something stops halfway.
 
 -- AlterTable
-ALTER TABLE `invoice_payments` ADD COLUMN `shipTo` JSON NULL;
+ALTER TABLE `invoice_payments` ADD COLUMN IF NOT EXISTS `shipTo` JSON NULL;
 
 -- AlterTable
 -- Whether a collection may be listed in search results. "auto" is what the
 -- site did before this column existed, so every shelf keeps behaving exactly
 -- as it does today until somebody changes one.
-ALTER TABLE `collections` ADD COLUMN `seoIndex` VARCHAR(12) NOT NULL DEFAULT 'auto';
+ALTER TABLE `collections` ADD COLUMN IF NOT EXISTS `seoIndex` VARCHAR(12) NOT NULL DEFAULT 'auto';
 
 -- CreateTable
-CREATE TABLE `subscribers` (
+CREATE TABLE IF NOT EXISTS `subscribers` (
     `id` VARCHAR(191) NOT NULL,
     `email` VARCHAR(190) NOT NULL,
     `name` VARCHAR(120) NOT NULL DEFAULT '',
@@ -43,7 +47,7 @@ CREATE TABLE `subscribers` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `suppressions` (
+CREATE TABLE IF NOT EXISTS `suppressions` (
     `email` VARCHAR(190) NOT NULL,
     `reason` VARCHAR(24) NOT NULL,
     `note` VARCHAR(255) NULL,
@@ -53,7 +57,7 @@ CREATE TABLE `suppressions` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `campaigns` (
+CREATE TABLE IF NOT EXISTS `campaigns` (
     `id` VARCHAR(191) NOT NULL,
     `name` VARCHAR(160) NOT NULL,
     `subject` VARCHAR(200) NOT NULL DEFAULT '',
@@ -76,7 +80,7 @@ CREATE TABLE `campaigns` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `campaign_sends` (
+CREATE TABLE IF NOT EXISTS `campaign_sends` (
     `id` VARCHAR(191) NOT NULL,
     `campaignId` VARCHAR(191) NOT NULL,
     `subscriberId` VARCHAR(191) NOT NULL,
@@ -97,7 +101,7 @@ CREATE TABLE `campaign_sends` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `campaign_clicks` (
+CREATE TABLE IF NOT EXISTS `campaign_clicks` (
     `id` VARCHAR(191) NOT NULL,
     `sendId` VARCHAR(191) NOT NULL,
     `url` VARCHAR(512) NOT NULL,
@@ -108,8 +112,8 @@ CREATE TABLE `campaign_clicks` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- AddForeignKey
-ALTER TABLE `campaign_sends` ADD CONSTRAINT `campaign_sends_campaignId_fkey` FOREIGN KEY (`campaignId`) REFERENCES `campaigns`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `campaign_sends` ADD CONSTRAINT IF NOT EXISTS `campaign_sends_campaignId_fkey` FOREIGN KEY (`campaignId`) REFERENCES `campaigns`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `campaign_sends` ADD CONSTRAINT `campaign_sends_subscriberId_fkey` FOREIGN KEY (`subscriberId`) REFERENCES `subscribers`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `campaign_sends` ADD CONSTRAINT IF NOT EXISTS `campaign_sends_subscriberId_fkey` FOREIGN KEY (`subscriberId`) REFERENCES `subscribers`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 

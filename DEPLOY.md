@@ -13,6 +13,29 @@ In hPanel, after the auto-deploy has pulled:
 2. Press **NPM Install**, then **NPM Build** (this is the step that is usually missed)
 3. Press **Restart**
 
+## Database changes, in hPanel
+
+Some changes need a column or a table that is not there yet. Those ship as a
+file in `scripts/sql/`, because the tooling that would normally apply them is
+blocked here — and because a file you can read before you run it is better than
+a command that decides for itself what to change.
+
+To run one:
+
+1. **Hostinger → Databases → Management**
+2. Press **Enter phpMyAdmin** next to the site's database
+3. Open the **SQL** tab
+4. Paste the whole file in and press **Go**
+
+Every file in `scripts/sql/` says `IF NOT EXISTS`, so running one twice reports
+warnings and changes nothing. None of them delete or rewrite anything that is
+already there.
+
+**Run the SQL before the build, not after.** The app reads the database the
+moment it starts; a build that finishes first will serve pages against a
+database that is still missing the column, which is what a 500 on every product
+page looked like in November 2026.
+
 ## The one-command way
 
 With SSH access to the site folder:
