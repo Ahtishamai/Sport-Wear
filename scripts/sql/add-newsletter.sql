@@ -10,9 +10,10 @@
 --
 -- Until it is run, the newsletter screens say so and refuse to send.
 --
--- Safe to run twice. Every statement says IF NOT EXISTS, so a second run
--- reports warnings and changes nothing — which matters when this is pasted
--- into phpMyAdmin by hand and something stops halfway.
+-- Safe to run twice, with one caveat at the bottom. Every statement that can
+-- say IF NOT EXISTS does, so a second run reports warnings and changes
+-- nothing — which matters when this is pasted into phpMyAdmin by hand and
+-- something stops halfway.
 
 -- AlterTable
 ALTER TABLE `invoice_payments` ADD COLUMN IF NOT EXISTS `shipTo` JSON NULL;
@@ -112,8 +113,17 @@ CREATE TABLE IF NOT EXISTS `campaign_clicks` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- AddForeignKey
-ALTER TABLE `campaign_sends` ADD CONSTRAINT IF NOT EXISTS `campaign_sends_campaignId_fkey` FOREIGN KEY (`campaignId`) REFERENCES `campaigns`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+--
+-- These two are the exception to "safe to run twice". MariaDB will not accept
+-- IF NOT EXISTS after ADD CONSTRAINT — it only takes it after FOREIGN KEY,
+-- and writing it the first way is a syntax error that stops the whole script
+-- at the last hurdle, which is exactly what happened the first time this ran.
+--
+-- So they are left plain. Running them a second time reports
+-- "Duplicate key name" and changes nothing, which is noise rather than
+-- damage: it means the key is already there.
+ALTER TABLE `campaign_sends` ADD CONSTRAINT `campaign_sends_campaignId_fkey` FOREIGN KEY (`campaignId`) REFERENCES `campaigns`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `campaign_sends` ADD CONSTRAINT IF NOT EXISTS `campaign_sends_subscriberId_fkey` FOREIGN KEY (`subscriberId`) REFERENCES `subscribers`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `campaign_sends` ADD CONSTRAINT `campaign_sends_subscriberId_fkey` FOREIGN KEY (`subscriberId`) REFERENCES `subscribers`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
