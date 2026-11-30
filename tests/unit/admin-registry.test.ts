@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { areaForResource } from '@/lib/permissions';
-import { RESOURCES } from '@/lib/resources';
+import { coerce, RESOURCES } from '@/lib/resources';
 import { TRASH } from '@/lib/trash';
 
 /**
@@ -58,5 +58,65 @@ describe('every trash spec', () => {
   it('belongs to a resource the admin has', () => {
     const orphans = Object.keys(TRASH).filter((n) => !RESOURCES[n]);
     expect(orphans, 'trash specs for nothing').toEqual([]);
+  });
+});
+
+/**
+ * An empty box on a form is the ordinary way to arrive at null, and a column
+ * that will not take null is the ordinary way for that to become a 500.
+ *
+ * The rule used to be a list of field names kept by hand in `coerce`, which
+ * worked until somebody added a required text column and did not think to add
+ * it — campaigns, where a new one is created with no subject yet, and the
+ * button answered "Something went wrong on our end." Prisma already knows
+ * which columns those are, so it is asked rather than remembered.
+ */
+describe('a blank field on its way to a column that will not take null', () => {
+  const coerceFor = (name: string, input: Record<string, unknown>) =>
+    coerce(RESOURCES[name as keyof typeof RESOURCES], input);
+
+  it('writes an empty subject as empty rather than as nothing at all', () => {
+    // The exact payload the "New campaign" button sends.
+    const data = coerceFor('campaigns', { name: 'Untitled campaign', subject: '', status: 'DRAFT' });
+    expect(data.subject).toBe('');
+    expect(data.name).toBe('Untitled campaign');
+  });
+
+  it('does the same for the rest of a campaign, not just the one that broke', () => {
+    const data = coerceFor('campaigns', {
+      name: 'x', preheader: '', fromName: '', fromEmail: '', replyTo: '',
+    });
+    for (const k of ['preheader', 'fromName', 'fromEmail', 'replyTo']) {
+      expect(data[k], k).toBe('');
+    }
+  });
+
+  it('still lets a column that permits nothing hold nothing', () => {
+    // scheduledAt is a date that may genuinely be unset, and must not be
+    // turned into an empty string on its way past.
+    expect(coerceFor('campaigns', { scheduledAt: '' }).scheduledAt).toBeNull();
+  });
+
+  it('covers every name the hand-written list used to', () => {
+    // The list this replaced. None of them may regress.
+    const cases: [string, string][] = [
+      ['pages', 'title'],
+      ['products', 'title'],
+      ['products', 'description'],
+      ['collections', 'title'],
+      ['nav', 'label'],
+      ['nav', 'href'],
+      ['faqs', 'question'],
+      ['faqs', 'answer'],
+    ];
+    for (const [resource, field] of cases) {
+      expect(coerceFor(resource, { [field]: '' })[field], `${resource}.${field}`).toBe('');
+    }
+  });
+
+  it('leaves a value that was actually typed alone', () => {
+    expect(coerceFor('campaigns', { subject: 'Spring uniforms are in' }).subject).toBe(
+      'Spring uniforms are in'
+    );
   });
 });

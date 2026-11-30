@@ -1,4 +1,5 @@
 import 'server-only';
+import { Prisma } from '@prisma/client';
 import { prisma } from './db';
 import { slugify, storeTimeToDate } from './utils';
 
@@ -447,12 +448,45 @@ export function coerce(cfg: ResourceConfig, input: Record<string, unknown>) {
     data[key] = v;
   }
 
-  // Required string columns must never be written as null.
-  for (const k of ['title', 'name', 'description', 'question', 'answer', 'label', 'href', 'text', 'tag']) {
-    if (data[k] === null) data[k] = '';
+  // A required text column will not take null, and an empty box on a form is
+  // the ordinary way to arrive at one.
+  const required = requiredStrings(cfg.model as string);
+  for (const key of Object.keys(data)) {
+    if (data[key] === null && required.has(key)) data[key] = '';
   }
 
   return data;
+}
+
+/**
+ * The text columns of a model that will not accept null, asked of Prisma
+ * rather than listed here by hand.
+ *
+ * There used to be a list of field names in `coerce`, and it had to be
+ * remembered every time a required text column was added anywhere. Campaigns
+ * are what it cost when it wasn't: a campaign is created with an empty
+ * subject, an empty box becomes null on the way through, and "New campaign"
+ * answered 500 on a screen that had just been built.
+ *
+ * Prisma already knows which columns those are. Read once per model and kept,
+ * because the schema cannot change while the process is running.
+ */
+const requiredByModel = new Map<string, Set<string>>();
+
+function requiredStrings(model: string): Set<string> {
+  const known = requiredByModel.get(model);
+  if (known) return known;
+
+  const meta = Prisma.dmmf.datamodel.models.find(
+    (m) => m.name.toLowerCase() === model.toLowerCase()
+  );
+  const fields = new Set(
+    (meta?.fields ?? [])
+      .filter((f) => f.kind === 'scalar' && f.type === 'String' && f.isRequired && !f.isList)
+      .map((f) => f.name)
+  );
+  requiredByModel.set(model, fields);
+  return fields;
 }
 
 /** Ensures the slug/handle is present, slugified and unique. */
