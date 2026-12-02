@@ -997,10 +997,36 @@ export function RichTextBlock({ p, bid }: BlockComponentProps) {
 export function ImageTextBlock({ p, bid }: BlockComponentProps) {
   const onDark = p.background === 'ink';
   const cta = p.cta?.[0];
+  /*
+   * A photograph fills the frame; a product is shown whole.
+   *
+   * Filling crops whatever does not fit, which is right for a workshop shot
+   * and wrong for a thing being sold — the belts arrived square, the frame is
+   * twice as wide as it is tall, and cropping to fit took the top off one
+   * belt and the bottom off another. "Whole" lets the frame grow taller and
+   * never cuts, which costs a little dark space at the sides and no part of
+   * the product.
+   */
+  const whole = p.fit === 'contain';
   const media = (
-    <div className="zoom-wrap relative min-h-[380px] bg-plate" {...edImage(bid, 'image')}>
+    <div
+      className={cn(
+        'zoom-wrap relative',
+        // Showing the whole picture leaves space at the sides. That space
+        // should be the section's own colour, so the photograph sits on the
+        // page rather than on a pale slab in the middle of a dark band.
+        whole ? 'min-h-[380px] lg:min-h-[540px]' : 'min-h-[380px] bg-plate'
+      )}
+      {...edImage(bid, 'image')}
+    >
       {p.image ? (
-        <Image src={p.image} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" className="object-cover" />
+        <Image
+          src={p.image}
+          alt=""
+          fill
+          sizes="(max-width: 900px) 100vw, 50vw"
+          className={whole ? 'object-contain' : 'object-cover'}
+        />
       ) : (
         <ImagePlaceholder />
       )}

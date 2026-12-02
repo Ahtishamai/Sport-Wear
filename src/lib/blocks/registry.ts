@@ -947,6 +947,17 @@ export const BLOCKS: BlockDefinition[] = [
           { label: 'Right', value: 'right' },
         ],
       },
+      {
+        name: 'fit',
+        label: 'Image fit',
+        type: 'select',
+        width: 'half',
+        default: 'cover',
+        options: [
+          { label: 'Fill the frame (crops)', value: 'cover' },
+          { label: 'Show the whole picture', value: 'contain' },
+        ],
+      },
       bgField,
       { name: 'eyebrow', label: 'Eyebrow', type: 'text', width: 'half' },
       { name: 'heading', label: 'Heading', type: 'text', width: 'half' },
