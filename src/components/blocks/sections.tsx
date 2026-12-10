@@ -462,15 +462,24 @@ export function FeaturedTilesBlock({ p, bid }: BlockComponentProps) {
 
 export function TileGroupsBlock({ p, bid }: BlockComponentProps) {
   const groups: P[] = p.groups ?? [];
+  /*
+   * Two groups stand side by side; one group has the page to itself.
+   *
+   * The block was written when there were always two, so a single group was
+   * pinned to the left half and the right half of the row was simply empty —
+   * which is what deleting "For Players" left behind. On its own, a group
+   * spreads its tiles across the full width instead.
+   */
+  const alone = groups.length === 1;
   return (
     <Section>
-      <div className="grid gap-11 lg:grid-cols-2">
+      <div className={cn('grid gap-11', !alone && 'lg:grid-cols-2')}>
         {groups.map((g, i) => (
           <div key={i}>
             <h2 className="h-section mb-7" {...edText(bid, `groups.${i}.heading`)}>
               {g.heading}
             </h2>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className={cn('grid gap-3 sm:grid-cols-2', alone && 'lg:grid-cols-4')}>
               {(g.tiles ?? []).map((t: P, j: number) => (
                 <PhotoTile
                   key={j}
