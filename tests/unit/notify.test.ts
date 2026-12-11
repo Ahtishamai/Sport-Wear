@@ -82,7 +82,7 @@ beforeEach(() => {
 });
 
 describe('the quote notification', () => {
-  it('carries every field the admin screen shows', async () => {
+  it('carries everything needed to answer the customer', async () => {
     await notifyQuote(QUOTE);
     const { text } = sent();
 
@@ -99,12 +99,23 @@ describe('the quote notification', () => {
       '3 to 4 weeks',
       'ONE SIZE 1',
       'Team name in navy please.',
-      '/products/backpack-design-7-fully-customizable',
-      'Direct',
-      'site',
     ]) {
       expect(text, `missing ${bit}`).toContain(bit);
     }
+  });
+
+  it('leaves out where the lead came from', async () => {
+    // Landing page, referrer and channel are still recorded against the quote
+    // and still shown on its admin screen. In the email they were three lines
+    // of tracking above the only link anybody clicks, read by whoever is about
+    // to ring the customer back.
+    await notifyQuote(QUOTE);
+    const { text } = sent();
+
+    expect(text).not.toContain('SOURCE');
+    expect(text).not.toContain('Landed on');
+    expect(text).not.toContain('Referrer');
+    expect(text).not.toContain('/products/backpack-design-7-fully-customizable');
   });
 
   it('links to the request in the admin', async () => {

@@ -229,15 +229,15 @@ export async function notifyQuote(q: QuoteLike) {
     }
   }
 
-  out.push(
-    '',
-    'SOURCE',
-    '──────',
-    row('Landed on', q.pageUrl),
-    row('Referrer', q.referrer || 'Direct'),
-    row('Channel', q.source || 'site')
-  );
-
+  /*
+   * Where the lead came from is deliberately not in the email.
+   *
+   * The landing page, referrer and channel are still recorded against the
+   * quote and still shown on its admin screen, which is where somebody goes
+   * when they want to know. In the email they were three lines of tracking
+   * above the only link anybody clicks, read by whoever is about to ring the
+   * customer back.
+   */
   if (q.id) out.push('', `Open in the admin: ${base}/admin/quotes/${q.id}`);
 
   const body = out.filter((l) => l !== null).join('\n');
