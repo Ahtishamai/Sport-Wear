@@ -40,7 +40,18 @@ const linkFields: Field[] = [
 const tileFields: Field[] = [
   { name: 'eyebrow', label: 'Eyebrow', type: 'text', width: 'half' },
   { name: 'title', label: 'Title', type: 'text', width: 'half' },
-  { name: 'links', label: 'Link line', type: 'tags', help: 'Shown separated by “|”.' },
+  {
+    name: 'subheading',
+    label: 'Sub-heading',
+    type: 'text',
+    help: 'The line under the title. Leave empty to use the link line below instead.',
+  },
+  {
+    name: 'links',
+    label: 'Link line',
+    type: 'tags',
+    help: 'Shown separated by “|”. Ignored when a sub-heading is set.',
+  },
   { name: 'image', label: 'Image', type: 'image' },
   { name: 'href', label: 'Links to', type: 'link', width: 'half', default: '/collections' },
   {

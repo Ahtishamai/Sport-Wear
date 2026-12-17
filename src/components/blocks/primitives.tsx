@@ -154,6 +154,7 @@ export function SectionHeading({
 export function PhotoTile({
   eyebrow,
   title,
+  subheading,
   links,
   image,
   href,
@@ -165,6 +166,12 @@ export function PhotoTile({
 }: {
   eyebrow?: string;
   title: string;
+  /**
+   * The line under the title, written out in full. Tiles made before this
+   * field existed carry `links` instead, which is the same line kept as
+   * separate words; one is shown, never both.
+   */
+  subheading?: string;
   links?: string[];
   image?: string;
   href?: string;
@@ -221,9 +228,12 @@ export function PhotoTile({
         >
           {title}
         </h3>
-        {links && links.length > 0 && (
-          <div className="mt-3 text-[12px] font-semibold uppercase tracking-[.12em] text-white/[.88]">
-            {links.join(' | ')}
+        {(subheading || (links && links.length > 0)) && (
+          <div
+            className="mt-3 text-[12px] font-semibold uppercase tracking-[.12em] text-white/[.88]"
+            {...edText(bid, path('subheading'))}
+          >
+            {subheading || (links ?? []).join(' | ')}
           </div>
         )}
       </div>

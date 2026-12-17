@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { areaForResource } from '@/lib/permissions';
 import { coerce, RESOURCES } from '@/lib/resources';
 import { TRASH } from '@/lib/trash';
+import { BLOCKS } from '@/lib/blocks/registry';
 
 /**
  * The three lists the admin runs on, checked against each other.
@@ -118,5 +119,34 @@ describe('a blank field on its way to a column that will not take null', () => {
     expect(coerceFor('campaigns', { subject: 'Spring uniforms are in' }).subject).toBe(
       'Spring uniforms are in'
     );
+  });
+});
+
+/**
+ * A tile's sub-heading used to be stored only as `links`, a list of words the
+ * page joined with "|". That line could be edited in the admin but not on the
+ * page itself, because there was nothing sensible to type into: a visitor
+ * editing in place types a sentence, not a list. `subheading` holds that
+ * sentence, and tiles written before it still render from `links`.
+ */
+describe('a photo tile’s sub-heading', () => {
+  const tiles = BLOCKS.find((b) => b.type === 'tileGroups');
+  const groups = tiles?.fields.find((f) => f.name === 'groups');
+  const tileFields = groups?.fields?.find((f) => f.name === 'tiles')?.fields ?? [];
+
+  it('is a field the admin can edit', () => {
+    const f = tileFields.find((x) => x.name === 'subheading');
+    expect(f, 'no subheading field on a tile').toBeTruthy();
+    expect(f?.type).toBe('text');
+  });
+
+  it('sits above the link line it replaces, so the two read in order', () => {
+    const names = tileFields.map((f) => f.name);
+    expect(names.indexOf('subheading')).toBeGreaterThan(names.indexOf('title'));
+    expect(names.indexOf('subheading')).toBeLessThan(names.indexOf('links'));
+  });
+
+  it('leaves the old link line in place, because tiles still carry one', () => {
+    expect(tileFields.find((x) => x.name === 'links')).toBeTruthy();
   });
 });
