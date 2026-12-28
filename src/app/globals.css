@@ -605,3 +605,173 @@
   left: 8px;
   top: 8px;
 }
+
+/* ------------------------------------------------------- new year dressing
+   Seasonal, and switched on from site settings. Every rule is prefixed .ny-
+   and nothing here reaches outside the ribbon or the canvas, so the theme
+   adds itself to the page rather than overriding any part of it.           */
+
+.ny-bar {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 180% at 50% -40%, #2a2410 0%, rgba(42, 36, 16, 0) 62%),
+    linear-gradient(90deg, #0b0c0e 0%, #15161a 50%, #0b0c0e 100%);
+  border-bottom: 1px solid rgb(255 209 0 / 0.22);
+  /* The lit edge that sells the gold, kept inside so no layout shifts. */
+  box-shadow: inset 0 -1px 0 rgb(255 209 0 / 0.1);
+}
+
+.ny-bar-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 34px;
+  padding: 7px 16px;
+  text-align: center;
+}
+
+/* The highlight that travels across the ribbon, as light moves over foil. */
+.ny-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 38%,
+    rgb(255 226 138 / 0.14) 48%,
+    rgb(255 255 255 / 0.22) 50%,
+    rgb(255 226 138 / 0.14) 52%,
+    transparent 62%
+  );
+  transform: translateX(-100%);
+  animation: nySheen 7s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+
+@keyframes nySheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  /* Crosses quickly, then waits — a repeating wipe would read as a loading
+     bar rather than a highlight. */
+  34%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Holds the ribbon's height before the clock arrives, so the page below it
+   does not jump on hydration. */
+.ny-placeholder {
+  display: block;
+  min-height: 20px;
+}
+
+.ny-clock,
+.ny-done {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f4e9c4;
+}
+
+.ny-done {
+  color: var(--color-brand);
+  text-shadow: 0 0 18px rgb(255 209 0 / 0.45);
+}
+
+.ny-lead {
+  color: #c9bd93;
+}
+
+.ny-sep {
+  color: var(--color-brand);
+}
+
+.ny-units {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ny-unit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+}
+
+.ny-digits {
+  display: inline-block;
+  /* Fixed-width figures: without these the row shuffles every second. */
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  color: #fff3c4;
+  /*
+   * The step up as a figure changes. Kept short and shallow on purpose: the
+   * seconds change every second, so anything longer or deeper reads as a
+   * digit falling out of line rather than a clock ticking over.
+   */
+  animation: nyLift 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes nyLift {
+  from {
+    transform: translateY(22%);
+    opacity: 0.45;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.ny-label {
+  font-size: 10px;
+  color: #9d9477;
+}
+
+.ny-embers {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  /* Light adds to a dark section and disappears into a white one, so the
+     motes never sit on top of body copy. */
+  mix-blend-mode: screen;
+}
+
+@media (min-width: 768px) {
+  .ny-clock,
+  .ny-done {
+    font-size: 13px;
+    gap: 14px;
+  }
+
+  .ny-digits {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-sheen {
+    animation: none;
+    opacity: 0;
+  }
+
+  .ny-digits {
+    animation: none;
+  }
+
+  .ny-embers {
+    display: none;
+  }
+}

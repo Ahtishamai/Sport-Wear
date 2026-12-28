@@ -275,6 +275,46 @@ export function SettingsEditor({
               />
             </div>
           </Card>
+          <Card
+            title="New Year theme"
+            description="A countdown ribbon above the announcement bar and a drift of gold light over the dark sections."
+          >
+            <Checkbox
+              label="Wear the New Year theme"
+              checked={s.newYearTheme === true}
+              onChange={(e) => set('newYearTheme', e.target.checked)}
+            />
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <span className="field-label">Counting down to</span>
+                <Input
+                  type="date"
+                  value={s.newYearThemeTarget}
+                  onChange={(e) => set('newYearThemeTarget', e.target.value)}
+                />
+              </div>
+              <div>
+                <span className="field-label">Takes itself down on</span>
+                <Input
+                  type="date"
+                  value={s.newYearThemeEnds}
+                  onChange={(e) => set('newYearThemeEnds', e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="mt-4">
+              <span className="field-label">Shown once the countdown reaches zero</span>
+              <Input
+                value={s.newYearThemeMessage}
+                onChange={(e) => set('newYearThemeMessage', e.target.value)}
+              />
+            </div>
+            <p className="mt-2 text-[12px] text-[#8A8C93]">
+              The clock counts to midnight on the visitor&rsquo;s own clock, so it reads correctly
+              in every time zone. After the end date above the theme stops showing on its own, even
+              if this is left switched on &mdash; so a January skin cannot still be up in March.
+            </p>
+          </Card>
           <Card title="Footer">
             <div className="grid gap-4">
               <div>

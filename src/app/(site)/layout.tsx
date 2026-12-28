@@ -5,6 +5,7 @@ import { ShopCartProvider } from '@/components/shop/CartProvider';
 import { AnnouncementBar, Header } from '@/components/site/Header';
 import { Footer } from '@/components/site/Footer';
 import { ScrollProgress, SiteEffects } from '@/components/site/SiteEffects';
+import { NewYearTheme } from '@/components/site/NewYearTheme';
 import { EditBar } from '@/components/site/EditBar';
 import { Beacon } from '@/components/site/Beacon';
 import { JsonLd } from '@/components/site/JsonLd';
@@ -16,6 +17,16 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     getNav(),
     getNavCollections(),
   ]);
+
+  /*
+   * Whether the site is wearing the New Year dressing right now.
+   *
+   * The end date is read here rather than in the browser: the ribbon is the
+   * first thing on the page, and deciding on the client would mean sending
+   * a countdown and then taking it away again.
+   */
+  const newYear =
+    settings.newYearTheme && new Date() < new Date(`${settings.newYearThemeEnds}T23:59:59`);
 
   return (
     // The cart follows the shopper around the catalogue, so it lives here.
@@ -36,6 +47,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </a>
       <ScrollProgress />
       <SiteEffects />
+      {newYear && (
+        <NewYearTheme
+          target={settings.newYearThemeTarget}
+          message={settings.newYearThemeMessage}
+        />
+      )}
       {settings.announcementEnabled && <AnnouncementBar items={settings.announcement} />}
       <Header
         nav={nav.header}

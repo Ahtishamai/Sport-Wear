@@ -70,6 +70,24 @@ export type SiteSettings = {
   storeOrderNote: string;
   /** Turn every price off across the catalogue, home page and product pages. */
   showPrices: boolean;
+  // ---- seasonal ----
+  /**
+   * The New Year dressing: a countdown ribbon above the announcement bar and
+   * a drift of gold light over the dark sections. Off by default, because a
+   * seasonal skin that outstays the season reads as neglect rather than
+   * decoration.
+   */
+  newYearTheme: boolean;
+  /**
+   * The day it takes itself down, as YYYY-MM-DD. Checked on the server, so a
+   * site left switched on simply stops wearing it rather than carrying a
+   * countdown to a date that has passed.
+   */
+  newYearThemeEnds: string;
+  /** The moment being counted to, as YYYY-MM-DD. Midnight, visitor's clock. */
+  newYearThemeTarget: string;
+  /** Shown in place of the countdown once the target has gone by. */
+  newYearThemeMessage: string;
   // ---- order email ----
   /** The SMTP server itself lives in its own Setting row; see lib/mail.ts. */
   orderEmailsEnabled: boolean;
@@ -147,6 +165,10 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   storeCurrency: 'USD',
   storeOrderNote: 'Orders are produced once the store closes and ship to your team contact.',
   showPrices: true,
+  newYearTheme: false,
+  newYearThemeEnds: '2027-01-07',
+  newYearThemeTarget: '2027-01-01',
+  newYearThemeMessage: 'HAPPY NEW YEAR — THE 2027 SEASON STARTS NOW',
   orderEmailsEnabled: true,
   orderEmailCopyTo: '',
   orderEmailIntro:
