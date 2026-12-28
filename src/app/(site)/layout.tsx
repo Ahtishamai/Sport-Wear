@@ -24,6 +24,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
    * The end date is read here rather than in the browser: the ribbon is the
    * first thing on the page, and deciding on the client would mean sending
    * a countdown and then taking it away again.
+   *
+   * This is the answer for everyone. The component can still dress a single
+   * visit on top of it, which is how the theme is previewed on the live site
+   * before it is switched on for all of it - see NewYearTheme.
    */
   const newYear =
     settings.newYearTheme && new Date() < new Date(`${settings.newYearThemeEnds}T23:59:59`);
@@ -47,12 +51,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </a>
       <ScrollProgress />
       <SiteEffects />
-      {newYear && (
-        <NewYearTheme
-          target={settings.newYearThemeTarget}
-          message={settings.newYearThemeMessage}
-        />
-      )}
+      <NewYearTheme
+        enabled={newYear}
+        target={settings.newYearThemeTarget}
+        message={settings.newYearThemeMessage}
+      />
+
       {settings.announcementEnabled && <AnnouncementBar items={settings.announcement} />}
       <Header
         nav={nav.header}

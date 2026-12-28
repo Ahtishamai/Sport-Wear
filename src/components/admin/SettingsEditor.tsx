@@ -314,6 +314,13 @@ export function SettingsEditor({
               in every time zone. After the end date above the theme stops showing on its own, even
               if this is left switched on &mdash; so a January skin cannot still be up in March.
             </p>
+            <p className="mt-2 text-[12px] text-[#8A8C93]">
+              To look at it on the live site before switching it on, open any page with{' '}
+              <code className="rounded bg-black/30 px-1 py-0.5 text-[#D7D9DE]">?newyear=preview</code>{' '}
+              on the end of the address. It dresses that browser only, and stays on while you click
+              around; <code className="rounded bg-black/30 px-1 py-0.5 text-[#D7D9DE]">?newyear=off</code>{' '}
+              takes it away again.
+            </p>
           </Card>
           <Card title="Footer">
             <div className="grid gap-4">

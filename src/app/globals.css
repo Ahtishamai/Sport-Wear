@@ -609,17 +609,59 @@
 /* ------------------------------------------------------- new year dressing
    Seasonal, and switched on from site settings. Every rule is prefixed .ny-
    and nothing here reaches outside the ribbon or the canvas, so the theme
-   adds itself to the page rather than overriding any part of it.           */
+   adds itself to the page rather than overriding any part of it.
+
+   The brand is black and gold already, so the work here is light on metal:
+   hairline rules that fade at the ends, figures struck on plates, one sheen
+   travelling across them, and a single bloom as the year turns.           */
 
 .ny-bar {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(120% 180% at 50% -40%, #2a2410 0%, rgba(42, 36, 16, 0) 62%),
-    linear-gradient(90deg, #0b0c0e 0%, #15161a 50%, #0b0c0e 100%);
-  border-bottom: 1px solid rgb(255 209 0 / 0.22);
-  /* The lit edge that sells the gold, kept inside so no layout shifts. */
-  box-shadow: inset 0 -1px 0 rgb(255 209 0 / 0.1);
+    radial-gradient(130% 200% at 50% -60%, #2d2611 0%, rgba(45, 38, 17, 0) 64%),
+    linear-gradient(90deg, #08090b 0%, #16171c 50%, #08090b 100%);
+}
+
+/*
+ * The rules above and below.
+ *
+ * Drawn as gradients that fade out towards the ends rather than a flat
+ * border: a hairline that runs the full width at one strength reads as a
+ * table edge, while one that fades reads as light catching an edge.
+ */
+.ny-bar::before,
+.ny-bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+}
+
+.ny-bar::before {
+  top: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 209 0 / 0.26) 22%,
+    rgb(255 240 190 / 0.6) 50%,
+    rgb(255 209 0 / 0.26) 78%,
+    transparent 100%
+  );
+}
+
+.ny-bar::after {
+  bottom: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 209 0 / 0.2) 25%,
+    rgb(255 209 0 / 0.42) 50%,
+    rgb(255 209 0 / 0.2) 75%,
+    transparent 100%
+  );
 }
 
 .ny-bar-inner {
@@ -628,8 +670,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 34px;
-  padding: 7px 16px;
+  min-height: 38px;
+  padding: 8px 16px;
   text-align: center;
 }
 
@@ -639,14 +681,14 @@
   inset: 0;
   background: linear-gradient(
     100deg,
-    transparent 38%,
-    rgb(255 226 138 / 0.14) 48%,
-    rgb(255 255 255 / 0.22) 50%,
-    rgb(255 226 138 / 0.14) 52%,
-    transparent 62%
+    transparent 36%,
+    rgb(255 226 138 / 0.1) 46%,
+    rgb(255 248 220 / 0.2) 50%,
+    rgb(255 226 138 / 0.1) 54%,
+    transparent 64%
   );
   transform: translateX(-100%);
-  animation: nySheen 7s ease-in-out 1.2s infinite;
+  animation: nySheen 9s ease-in-out 1.4s infinite;
   pointer-events: none;
 }
 
@@ -654,9 +696,9 @@
   0% {
     transform: translateX(-100%);
   }
-  /* Crosses quickly, then waits — a repeating wipe would read as a loading
+  /* Crosses quickly, then waits - a repeating wipe would read as a loading
      bar rather than a highlight. */
-  34%,
+  26%,
   100% {
     transform: translateX(100%);
   }
@@ -666,7 +708,7 @@
    does not jump on hydration. */
 .ny-placeholder {
   display: block;
-  min-height: 20px;
+  min-height: 22px;
 }
 
 .ny-clock,
@@ -675,46 +717,96 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   font-family: var(--font-display);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #f4e9c4;
 }
 
-.ny-done {
-  color: var(--color-brand);
-  text-shadow: 0 0 18px rgb(255 209 0 / 0.45);
-}
-
 .ny-lead {
-  color: #c9bd93;
+  color: #c2b68c;
 }
 
-.ny-sep {
-  color: var(--color-brand);
+/*
+ * The mark between the label and the clock.
+ *
+ * A rotated square rather than a glyph, so it is the same shape in every
+ * font, and it breathes slowly to keep the ribbon from looking printed.
+ */
+.ny-glint {
+  width: 4px;
+  height: 4px;
+  flex: none;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff3c4, var(--color-brand));
+  box-shadow: 0 0 8px rgb(255 209 0 / 0.55);
+  animation: nyGlint 3.2s ease-in-out infinite;
+}
+
+@keyframes nyGlint {
+  0%,
+  100% {
+    opacity: 0.55;
+    box-shadow: 0 0 6px rgb(255 209 0 / 0.35);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 12px rgb(255 209 0 / 0.7);
+  }
 }
 
 .ny-units {
   display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 6px;
 }
 
 .ny-unit {
   display: inline-flex;
-  align-items: baseline;
-  gap: 1px;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+/*
+ * The plate a figure is struck on.
+ *
+ * A dark face with a lit top edge and a gold hairline around it. This is
+ * what carries the scoreboard reading: four plates in a row say "time" in a
+ * way four loose numbers do not, and it is a form the sport already uses.
+ */
+.ny-plate {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 3px 7px 4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    180deg,
+    rgb(255 236 170 / 0.13) 0%,
+    rgb(255 209 0 / 0.03) 46%,
+    rgb(0 0 0 / 0.28) 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgb(255 209 0 / 0.24),
+    inset 0 1px 0 rgb(255 245 205 / 0.28),
+    0 1px 0 rgb(0 0 0 / 0.45);
+  overflow: hidden;
 }
 
 .ny-digits {
   display: inline-block;
   /* Fixed-width figures: without these the row shuffles every second. */
   font-variant-numeric: tabular-nums;
-  font-size: 14px;
-  color: #fff3c4;
+  font-size: 15px;
+  line-height: 1.1;
+  color: #fff6d8;
+  text-shadow: 0 0 10px rgb(255 209 0 / 0.3);
   /*
    * The step up as a figure changes. Kept short and shallow on purpose: the
    * seconds change every second, so anything longer or deeper reads as a
@@ -735,43 +827,160 @@
 }
 
 .ny-label {
-  font-size: 10px;
-  color: #9d9477;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #8f866b;
 }
 
-.ny-embers {
+/*
+ * How far through the current minute we are.
+ *
+ * Stepped rather than eased: a transition would animate the reset backwards
+ * once a minute, which reads as a rewind. At a sixtieth of the width a step
+ * is invisible, so honest beats smooth here.
+ */
+.ny-minute {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, rgb(255 209 0 / 0.14), rgb(255 232 160 / 0.62));
+  pointer-events: none;
+}
+
+/*
+ * The message after midnight, washed in moving foil.
+ *
+ * `background-clip: text` paints the gradient through the letters, and the
+ * slow shift is what makes it metal rather than a yellow fill.
+ */
+.ny-done {
+  background: linear-gradient(
+    100deg,
+    #c9a227 0%,
+    #ffe9a8 28%,
+    #fff8e0 42%,
+    #ffd400 58%,
+    #c9a227 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nyFoil 6s ease-in-out infinite;
+}
+
+@keyframes nyFoil {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/*
+ * The turn of the year.
+ *
+ * One bloom of gold over the whole viewport, then it takes itself off the
+ * page. No confetti: a store selling two-thousand-dollar team orders can
+ * mark the moment with light and keep its register.
+ */
+.ny-bloom {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgb(255 226 138 / 0.5) 0%, rgb(255 209 0 / 0) 70%),
+    radial-gradient(120% 90% at 50% 50%, rgb(255 196 56 / 0.22) 0%, rgb(255 184 0 / 0) 72%);
+  animation: nyBloom 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes nyBloom {
+  0% {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+.ny-dust {
   position: fixed;
   inset: 0;
   z-index: 5;
   pointer-events: none;
   /* Light adds to a dark section and disappears into a white one, so the
-     motes never sit on top of body copy. */
+     dust never sits on top of body copy. */
   mix-blend-mode: screen;
 }
 
 @media (min-width: 768px) {
   .ny-clock,
   .ny-done {
-    font-size: 13px;
-    gap: 14px;
+    font-size: 12px;
+    gap: 16px;
+  }
+
+  .ny-units {
+    gap: 8px;
+  }
+
+  .ny-plate {
+    min-width: 34px;
+    padding: 4px 9px 5px;
   }
 
   .ny-digits {
-    font-size: 15px;
+    font-size: 17px;
+  }
+
+  .ny-label {
+    font-size: 9px;
   }
 }
 
+/*
+ * Asked for less motion: the dressing stays, the movement goes. The plates,
+ * the rules and the gold are all still there to see - it is only the sheen,
+ * the breathing and the dust that stand down.
+ */
 @media (prefers-reduced-motion: reduce) {
   .ny-sheen {
     animation: none;
     opacity: 0;
   }
 
-  .ny-digits {
+  .ny-digits,
+  .ny-glint,
+  .ny-done {
     animation: none;
   }
 
-  .ny-embers {
+  .ny-done {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: var(--color-brand);
+  }
+
+  .ny-bloom {
+    display: none;
+  }
+
+  .ny-dust {
     display: none;
   }
 }
