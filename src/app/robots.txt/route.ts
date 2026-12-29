@@ -43,6 +43,13 @@ export async function GET() {
     'User-Agent: *',
     `Content-Signal: ${CONTENT_SIGNAL}`,
     'Allow: /',
+    /*
+     * The MCP server is under /api, which is otherwise closed. It is named
+     * before the Disallow because an agent that checks this file before
+     * connecting would otherwise read the catalogue as off limits and not
+     * call the one endpoint built for it.
+     */
+    'Allow: /api/mcp',
     'Disallow: /admin',
     'Disallow: /api',
     '',

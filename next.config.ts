@@ -24,7 +24,15 @@ const nextConfig: NextConfig = {
   // instead of the platform static layer, which may only know about build-time files.
   async rewrites() {
     return {
-      beforeFiles: [{ source: "/uploads/:path*", destination: "/api/uploads/:path*" }],
+      beforeFiles: [
+        { source: "/uploads/:path*", destination: "/api/uploads/:path*" },
+        /*
+         * The MCP server card, at the address agents look for it. It is a
+         * rewrite rather than a route because Next will not route a folder
+         * whose name begins with a dot.
+         */
+        { source: "/.well-known/mcp/server-card.json", destination: "/api/mcp/card" },
+      ],
       afterFiles: [],
       fallback: [],
     };
