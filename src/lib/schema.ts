@@ -271,6 +271,68 @@ export function websiteLd(siteName: string) {
   };
 }
 
+/**
+ * Which sets of questions a page shows.
+ *
+ * An FAQ block holds the name of a group rather than the questions
+ * themselves - they live in their own table so one set can appear on several
+ * pages. Walking the blocks for those names is how a page works out what it
+ * is about to answer without being told twice.
+ */
+export function faqGroupsIn(blocks: unknown): string[] {
+  const found = new Set<string>();
+
+  const walk = (node: unknown) => {
+    if (Array.isArray(node)) {
+      for (const n of node) walk(n);
+      return;
+    }
+    if (!node || typeof node !== 'object') return;
+    const row = node as Record<string, unknown>;
+    if (typeof row.type === 'string' && row.type.toLowerCase().startsWith('faq')) {
+      const props = (row.props ?? {}) as Record<string, unknown>;
+      const group = String(props.group ?? '').trim();
+      found.add(group || 'home');
+    }
+    for (const value of Object.values(row)) walk(value);
+  };
+
+  walk(blocks);
+  return [...found];
+}
+
+/**
+ * The questions a page answers, marked up as questions.
+ *
+ * One node for the whole page rather than one per block: a page carrying
+ * three FAQ sections is still one FAQ page, and three FAQPage entities on
+ * one address is not a thing a search engine can make sense of.
+ *
+ * The answers are in the page's HTML - an accordion hides them behind a
+ * click, it does not leave them out - so this describes what is there, which
+ * is the rule everything else in this file follows.
+ */
+export function faqPageLd(
+  path: string,
+  items: { question: string; answer: string }[]
+) {
+  const asked = items
+    .map((i) => ({ q: String(i.question ?? '').trim(), a: String(i.answer ?? '').trim() }))
+    .filter((i) => i.q && i.a);
+  if (asked.length < 2) return null;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${SITE_URL}${path}#faq`,
+    mainEntity: asked.map((i) => ({
+      '@type': 'Question',
+      name: i.q,
+      acceptedAnswer: { '@type': 'Answer', text: i.a },
+    })),
+  };
+}
+
 export type ReviewForLd = {
   text: string;
   name: string;

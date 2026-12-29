@@ -107,6 +107,38 @@ export async function middleware(req: NextRequest) {
     /* A page is better than an error page. */
   }
 
+  /*
+   * The Markdown copy of a page, for something reading the site rather than
+   * looking at it. Asked for in either of the two ways agents use: `.md` on
+   * the end of the address, or `Accept: text/markdown`.
+   *
+   * A rewrite, not a header rewrite. The note at the top of this file is the
+   * reason: adding headers to a public request takes the page out of the
+   * static cache, and doing it site wide broke every prerendered product
+   * page. This leaves an ordinary visitor on the plain `next()` below and
+   * only diverts the request that actually asked for Markdown, so nothing
+   * about the HTML pages changes.
+   */
+  if (!pathname.startsWith('/md')) {
+    const dotMd = pathname.endsWith('.md');
+    /*
+     * An address that already names a file type is left alone. llms.txt is
+     * the one that matters: an agent fetching it tends to send exactly the
+     * Accept header below, and diverting it would answer the question "what
+     * is this shop" with "there is no page at this address".
+     */
+    const isFile = /\.[a-z0-9]+$/i.test(pathname) && !dotMd;
+    const wantsMarkdown =
+      !isFile && (req.headers.get('accept') ?? '').includes('text/markdown');
+
+    if (dotMd || wantsMarkdown) {
+      const path = dotMd ? pathname.slice(0, -3) : pathname;
+      const url = req.nextUrl.clone();
+      url.pathname = `/md${path === '/' ? '' : path}`;
+      return NextResponse.rewrite(url);
+    }
+  }
+
   return NextResponse.next();
 }
 

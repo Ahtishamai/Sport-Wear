@@ -10,7 +10,7 @@ import { getTeamStore, getStoreSlugs } from '@/lib/store-queries';
 import { StoreFront } from '@/components/store/StoreFront';
 import { JsonLd } from '@/components/site/JsonLd';
 import { breadcrumbLd, pageDescription, pageTitle } from '@/lib/seo';
-import { freshnessMeta, webPageLd } from '@/lib/schema';
+import { faqGroupsIn, faqPageLd, freshnessMeta, webPageLd } from '@/lib/schema';
 
 export const revalidate = 300;
 
@@ -94,6 +94,23 @@ export default async function CmsPage({ params }: { params: Promise<{ slug: stri
     return <StoreFront store={store.header} items={store.items} sections={store.sections} />;
   }
 
+  /*
+   * The questions this page answers, gathered from every FAQ block on it and
+   * marked up once. Without this the dedicated FAQ page was the one page on
+   * the site whose questions a search engine could not read as questions.
+   */
+  const groups = faqGroupsIn(page.blocks);
+  const faqLd = groups.length
+    ? faqPageLd(
+        `/${slug}`,
+        await prisma.faq.findMany({
+          where: { group: { in: groups }, published: true },
+          orderBy: { position: 'asc' },
+          select: { question: true, answer: true },
+        })
+      )
+    : null;
+
   return (
     <>
       <BlockRenderer
@@ -109,6 +126,7 @@ export default async function CmsPage({ params }: { params: Promise<{ slug: stri
           updatedAt: page.updatedAt,
         })}
       />
+      {faqLd && <JsonLd data={faqLd} />}
       <JsonLd
         data={breadcrumbLd([
           { name: 'Home', path: '/' },
